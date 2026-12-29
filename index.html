@@ -163,6 +163,8 @@ footer{margin-top:70px;border-top:1px solid rgba(255,255,255,.1);background:rgba
 @media(max-width:820px){.dash{grid-template-columns:1fr}.side{position:static}.side .who{width:100%}}
 .dash-drop>button{width:100%;text-align:left;padding:10px 14px;border-radius:14px;color:#fff;font-weight:700;background:linear-gradient(135deg,rgba(57,213,232,.28),rgba(77,163,255,.28))}
 .dash-drop .drop-menu{left:0;right:auto;min-width:220px}
+.side{overflow:visible;z-index:30}
+.dash-drop .drop-menu{background:rgba(13,32,64,.88)}
 </style>
 </head>
 <body>
@@ -471,7 +473,7 @@ async function loadAccount(){
     tier:tier[0].toUpperCase()+tier.slice(1),
     expires:m[0]?.expires_at?m[0].expires_at.slice(0,10):"长期 / 未设置",
     balanceFen:w[0]?.balance_fen??0,points:p[0]?.balance??0,
-    midUsedGB:0,midLimitGB:tier==="standard"?10:null};
+    midUsedGB:0,midLimitGB:tier==="standard"?10:(tier==="basic"?0:null)};
 }
 async function renderDash(page){
   $$(".side a[data-p]").forEach(a=>a.classList.toggle("on",a.dataset.p===page));
@@ -491,10 +493,10 @@ async function renderDash(page){
        <div class="item"><span>到期</span><b>${acc.expires}</b></div>
        <div class="item"><span>Wallet 余额</span><b>¥${yuan}</b></div>
        <div class="item"><span>Points</span><b>${acc.points}</b></div>
-       <div class="item"><span>中级节点本月</span><b>${acc.midLimitGB?acc.midUsedGB+" / 10 GB":"不限量"}</b></div>
+       <div class="item"><span>中级节点本月</span><b>${acc.midLimitGB===0?"无中级节点":acc.midLimitGB?acc.midUsedGB+" / 10 GB":"不限量"}</b></div>
      </div>
      <div class="bar"><i style="width:${pct}%"></i></div>
-     <p class="sub">${acc.midLimitGB?"中级流量只算中级节点，超 10GB 只停中级，初级照常。":"当前档位中级不限量。"}</p></div>
+     <p class="sub">${acc.midLimitGB===0?"Basic 只有初级节点，升级 Standard 解锁中级。":acc.midLimitGB?"中级流量只算中级节点，超 10GB 只停中级，初级照常。":"当前档位中级不限量。"}</p></div>
      <div class="panel glass"><h2>兑换充值卡</h2><p class="sub">闲鱼购买充值卡后，在这里输入兑换码到账 Wallet（2 USD = 10 CNY）。</p>
        <form class="row" id="redeemForm" style="margin-top:16px">
          <input id="redeemCode" placeholder="输入兑换码" autocomplete="off" required>
