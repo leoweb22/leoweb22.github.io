@@ -33,9 +33,17 @@ nav{position:sticky;top:14px;z-index:50;margin:14px auto 0;max-width:1180px;padd
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
 .logo-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:15px;
   background:radial-gradient(circle at 30% 25%,#bfe6ff,var(--blue) 55%,#1450b4);box-shadow:inset 0 2px 6px rgba(255,255,255,.6),0 6px 16px rgba(77,163,255,.45)}
-.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:nowrap;align-items:center}
+.logo{white-space:nowrap}
 .nav-links a{padding:7px 14px;border-radius:999px;color:var(--muted);font-size:14px}
 .nav-links a:hover,.nav-links a.on{background:rgba(255,255,255,.14);color:#fff}
+.drop{position:relative}
+.drop>button{padding:7px 14px;border-radius:999px;color:var(--muted);font-size:14px;background:none;border:0;cursor:pointer;font:inherit}
+.drop>button:hover{background:rgba(255,255,255,.14);color:#fff}
+.drop-menu{position:absolute;top:calc(100% + 10px);right:0;min-width:170px;padding:8px;border-radius:18px;
+  opacity:0;pointer-events:none;transform:translateY(-6px);transition:.18s}
+.drop:hover .drop-menu,.drop:focus-within .drop-menu,.drop.open .drop-menu{opacity:1;pointer-events:auto;transform:none}
+.drop-menu a{display:block;padding:9px 14px;border-radius:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 24px;border-radius:999px;border:1px solid var(--line);
   background:rgba(255,255,255,.09);color:#fff;font-weight:600;transition:.2s;backdrop-filter:blur(12px)}
 .btn:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
@@ -152,9 +160,16 @@ footer{margin-top:70px;border-top:1px solid rgba(255,255,255,.1);background:rgba
 <nav><div class="nav-in glass">
   <a class="logo" href="#/"><span class="logo-mark">L</span>Leoweb Network</a>
   <div class="nav-links" id="navLinks">
-    <a href="#/" data-v="home">首页</a><a href="#/pricing" data-v="pricing">价格</a>
-    <a href="#/store" data-v="store">Store</a><a href="#/dashboard" data-v="dashboard">仪表盘</a>
-    <a href="#/login" data-v="login" id="navLogin">登录</a><a href="#/register" data-v="register" id="navReg">注册</a>
+    <a href="#/" data-v="home">首页</a>
+    <div class="drop"><button type="button">产品 ▾</button><div class="drop-menu glass">
+      <a href="#/pricing" data-v="pricing">价格</a>
+      <a href="#/store" data-v="store">Store</a>
+      <a href="#/dashboard" data-v="dashboard">仪表盘</a>
+    </div></div>
+    <div class="drop"><button type="button">账户 ▾</button><div class="drop-menu glass">
+      <a href="#/login" data-v="login" id="navLogin">登录</a>
+      <a href="#/register" data-v="register" id="navReg">注册</a>
+    </div></div>
   </div>
 </div></nav>
 
@@ -282,7 +297,7 @@ footer{margin-top:70px;border-top:1px solid rgba(255,255,255,.1);background:rgba
    在 Supabase Dashboard → Project Settings → API Keys 复制 anon public 填到下面。
    未填时全站演示模式：登录注册与兑换只提示，不发请求。 */
 const SUPABASE_URL = "https://aiendrlpnhtybdirwztt.supabase.co";
-const SUPABASE_ANON_KEY = ""; // ← TODO: 填 anon public key
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpZW5kcmxwbmh0eWJkaXJ3enR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjU0OTUsImV4cCI6MjExMjA0MTQ5NX0.62tTfc6ZLs1UPaqXuR7OrsvN8woufgIjBhGvkDDph2U";
 const CONFIGURED = SUPABASE_ANON_KEY.length > 20;
 
 /* ================= 数据 ================= */
@@ -511,6 +526,8 @@ async function renderDash(page){
     }catch(err){showMsg("#redeemMsg","兑换失败："+err.message);}
   });
 }
+$$(".drop>button").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.parentElement,was=d.classList.contains("open");$$(".drop").forEach(x=>x.classList.remove("open"));if(!was)d.classList.add("open");});
+document.addEventListener("click",()=>$$(".drop").forEach(x=>x.classList.remove("open")));
 route();
 </script>
 </body>
