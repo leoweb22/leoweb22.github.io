@@ -360,6 +360,7 @@ function route(){
   $("#navLogin").style.display=logged?"none":"block";
   $("#navReg").style.display=logged?"none":"block";
   if(v==="dashboard") renderDash(sub||"main");
+  if(v==="store") renderGoods(document.querySelector("#storeTabs button.on")?.dataset.cat||"all");
   window.scrollTo({top:0});
 }
 addEventListener("hashchange",route);
@@ -388,7 +389,7 @@ function renderGoods(cat="all"){
   $("#goods").innerHTML=GOODS.filter(g=>cat==="all"||g.cat===cat).map(g=>`
     <div class="good glass"><h4>${g.name}${g.extra?'<span class="extra">ⓔ Leoweb Extra</span>':""}</h4>
     <p>${g.desc}</p><div class="gp">${g.price}</div>
-    <button class="btn small buy-btn" data-name="${g.name}" data-xianyu="${g.xianyu?1:0}">${g.xianyu?"闲鱼购买":"登录后下单"}</button></div>`).join("");
+    <button class="btn small buy-btn" data-name="${g.name}" data-xianyu="${g.xianyu?1:0}">${g.xianyu?"闲鱼购买":localStorage.getItem("leoweb-session")?"下单":"登录后下单"}</button></div>`).join("");
   $$(".buy-btn").forEach(b=>b.onclick=()=>{
     if(b.dataset.xianyu==="1"){alert("闲鱼购买入口待上架后填链接。");return;}
     if(!session()){location.hash="#/login";return;}
