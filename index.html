@@ -45,10 +45,11 @@ nav{position:sticky;top:14px;z-index:50;margin:14px auto 0;max-width:1180px;padd
 .drop:hover .drop-menu,.drop:focus-within .drop-menu,.drop.open .drop-menu{opacity:1;pointer-events:auto;transform:none}
 .drop-menu a{display:block;padding:9px 14px;border-radius:12px}
 .burger{font-size:20px!important;line-height:1;padding:8px 16px!important}
-#navLinks .drop-menu{position:fixed;inset:0;z-index:80;border-radius:0;padding:90px 34px;background:rgba(8,20,44,.55);
-  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-#navLinks .drop-menu a{font-size:30px;font-weight:700;color:#fff;padding:10px 0;border-radius:0}
-#navLinks .drop-menu a:hover{background:none;color:var(--cyan)}
+#fullMenu{position:fixed;inset:0;z-index:80;border-radius:0;padding:90px 34px;background:rgba(8,20,44,.55);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);opacity:0;pointer-events:none;transition:.18s}
+#fullMenu.show{opacity:1;pointer-events:auto}
+#fullMenu a{display:block;font-size:30px;font-weight:700;color:#fff;padding:10px 0}
+#fullMenu a:hover{color:var(--cyan)}
 .menu-close{position:absolute;top:22px;right:26px;font-size:26px;color:#fff;background:none;border:0;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 24px;border-radius:999px;border:1px solid var(--line);
   background:rgba(255,255,255,.09);color:#fff;font-weight:600;transition:.2s;backdrop-filter:blur(12px)}
@@ -544,6 +545,13 @@ $$(".drop>button").forEach(b=>b.onclick=e=>{e.stopPropagation();const d=b.parent
 document.addEventListener("click",()=>$$(".drop").forEach(x=>x.classList.remove("open")));
 $$(".drop-menu a").forEach(a=>a.addEventListener("click",()=>$$(".drop").forEach(x=>x.classList.remove("open"))));
 $$(".menu-close").forEach(b=>b.onclick=e=>{e.stopPropagation();$$(".drop").forEach(x=>x.classList.remove("open"));});
+/* 全屏菜单移出带 backdrop-filter 的导航容器，否则 fixed 会被困住 */
+const navMenu=$("#navLinks .drop-menu");document.body.appendChild(navMenu);
+navMenu.id="fullMenu";
+const burger=$(".burger");
+burger.onclick=e=>{e.stopPropagation();navMenu.classList.toggle("show");};
+navMenu.querySelector(".menu-close").onclick=()=>navMenu.classList.remove("show");
+navMenu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>navMenu.classList.remove("show")));
 route();
 </script>
 </body>
